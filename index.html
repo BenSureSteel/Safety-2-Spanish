@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lo Que No Ves — Módulo 1, Sesión 2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #1a1d21; --bg-card: #232730; --bg-elevated: #2c313c;
+    --ink: #e8e6e1; --ink-dim: #9ba1aa; --ink-faint: #6b7280;
+    --rule: #3a3f4a; --rule-strong: #4a5160;
+    --safety: #ff6b00; --safety-yellow: #ffc107; --hazard: #e63946; --steel: #5b8db8;
+    --paper: #f4f1ea; --paper-dark: #d8d2c4; --ink-paper: #1a1d21;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg); color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif; line-height: 1.5; min-height: 100vh;
+  }
+
+  body {
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-attachment: fixed;
+    background-color: var(--bg);
+  }
+
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse at top, rgba(255,107,0,0.04), transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; position: relative; z-index: 1; }
+
+  .header {
+    border-top: 4px solid var(--safety);
+    border-bottom: 1px solid var(--rule-strong);
+    background: linear-gradient(180deg, rgba(255,107,0,0.06), transparent);
+    padding: 28px 32px 24px; margin-bottom: 32px; position: relative;
+  }
+  .header::before {
+    content: 'SURE STEEL — COHORTE DE CAPATACES';
+    position: absolute; top: 8px; right: 32px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em; color: var(--safety); font-weight: 600;
+  }
+  .lang-switch {
+    position: absolute; top: 8px; left: 32px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em; color: var(--ink-faint); text-transform: uppercase;
+  }
+  .lang-switch a { color: var(--ink-faint); text-decoration: none; padding: 0 4px; }
+  .lang-switch a.active { color: var(--safety); font-weight: 600; }
+  .lang-switch a:hover { color: var(--ink); }
+
+  .module-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em; color: var(--ink-dim);
+    margin-bottom: 8px; text-transform: uppercase;
+  }
+  .module-tag .num { color: var(--safety); font-weight: 600; }
+
+  h1.title {
+    font-family: 'Oswald', sans-serif; font-weight: 700;
+    font-size: clamp(36px, 5vw, 56px); letter-spacing: -0.01em; line-height: 1.0;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  h1.title .accent { color: var(--safety); }
+
+  .subtitle { color: var(--ink-dim); font-size: 16px; max-width: 720px; line-height: 1.55; }
+
+  .meta-row {
+    display: flex; gap: 24px; margin-top: 18px; flex-wrap: wrap;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.12em; color: var(--ink-faint); text-transform: uppercase;
+  }
+  .meta-row span strong { color: var(--ink); font-weight: 600; }
+
+  .section-head {
+    display: flex; align-items: baseline; gap: 16px;
+    margin: 48px 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
+  }
+  .section-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 48px; font-weight: 700; color: var(--safety); line-height: 0.9;
+  }
+  .section-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em;
+  }
+  .section-sub {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em; color: var(--ink-faint); text-transform: uppercase;
+  }
+
+  .frame {
+    background: var(--bg-card); border: 1px solid var(--rule);
+    border-left: 3px solid var(--safety);
+    padding: 24px 28px; margin-bottom: 24px;
+  }
+  .frame .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; color: var(--safety);
+    text-transform: uppercase; margin-bottom: 10px; font-weight: 600;
+  }
+  .frame h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px; font-weight: 600; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .frame p { color: var(--ink-dim); margin-bottom: 10px; }
+  .frame p:last-child { margin-bottom: 0; }
+  .frame strong { color: var(--ink); font-weight: 600; }
+
+  .workflow {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    margin-bottom: 32px; border: 1px solid var(--rule); background: var(--bg-card);
+  }
+  .step { padding: 18px 16px; border-right: 1px solid var(--rule); position: relative; }
+  .step:last-child { border-right: none; }
+  .step-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; color: var(--safety);
+    font-weight: 700; margin-bottom: 6px;
+  }
+  .step-name {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .step-desc { font-size: 12px; color: var(--ink-dim); line-height: 1.4; }
+
+  .scenario {
+    background: var(--paper); color: var(--ink-paper);
+    border: 1px solid var(--paper-dark);
+    margin-bottom: 24px; position: relative;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+  .scenario::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+    background: repeating-linear-gradient(45deg, var(--safety) 0 12px, #1a1d21 12px 24px);
+  }
+  .scenario-head {
+    padding: 28px 32px 20px; border-bottom: 2px solid var(--paper-dark);
+    background: linear-gradient(180deg, #ebe7dd, var(--paper));
+  }
+  .scenario-stamp {
+    display: inline-block; background: var(--ink-paper); color: var(--safety-yellow);
+    padding: 4px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; font-weight: 700;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .scenario-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 32px; font-weight: 700; text-transform: uppercase;
+    line-height: 1.1; margin-bottom: 8px;
+  }
+  .scenario-meta {
+    display: flex; gap: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em; color: #4a5160;
+    text-transform: uppercase; margin-top: 14px; padding-top: 14px;
+    border-top: 1px dashed var(--paper-dark); flex-wrap: wrap;
+  }
+  .scenario-meta strong { color: var(--ink-paper); font-weight: 700; }
+  .scenario-body { padding: 28px 32px; }
+  .scenario-body .lead { font-size: 15px; line-height: 1.65; margin-bottom: 16px; }
+  .scenario-body .lead.first { font-size: 17px; font-weight: 500; }
+  .scenario-body strong {
+    background: var(--safety-yellow); padding: 1px 4px;
+    color: var(--ink-paper); font-weight: 600;
+  }
+
+  .item-list { background: var(--bg-card); border: 1px solid var(--rule); margin-bottom: 24px; }
+  .item { border-bottom: 1px solid var(--rule); padding: 24px 28px; }
+  .item:last-child { border-bottom: none; }
+  .item-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+  .item-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px; font-weight: 700; color: var(--safety);
+    line-height: 1; min-width: 36px;
+  }
+  .item-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 19px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.01em; color: var(--ink);
+  }
+  .item-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  .item-side { background: var(--bg-elevated); border: 1px solid var(--rule); padding: 14px 16px; }
+  .item-side .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em;
+    margin-bottom: 6px; font-weight: 700; text-transform: uppercase;
+  }
+  .item-side.surface .label { color: var(--steel); }
+  .item-side.under .label { color: var(--hazard); }
+  .item-side p { font-size: 14px; line-height: 1.55; color: var(--ink); }
+  .item-action {
+    margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--rule);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--safety); letter-spacing: 0.15em;
+    text-transform: uppercase; font-weight: 600;
+  }
+  .item-action span { color: var(--ink-dim); margin-left: 8px; font-weight: 400; letter-spacing: 0.05em; }
+
+  .scene {
+    background: var(--paper); color: var(--ink-paper);
+    border: 1px solid var(--paper-dark); margin-bottom: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25); position: relative;
+  }
+  .scene-head {
+    padding: 18px 24px 14px; border-bottom: 1px solid var(--paper-dark);
+    background: #ebe7dd;
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  .scene-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 24px; font-weight: 700; color: var(--safety); line-height: 1;
+  }
+  .scene-when {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em; color: #4a5160;
+    text-transform: uppercase; font-weight: 600;
+  }
+  .scene-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px; font-weight: 600; text-transform: uppercase;
+    color: var(--ink-paper); margin-left: auto; letter-spacing: 0.01em;
+  }
+  .scene-body { padding: 20px 24px; font-size: 15px; line-height: 1.65; }
+  .scene-body em.dialogue {
+    background: #fff; padding: 0 4px; color: #2a2d33; font-style: italic;
+  }
+  .scene-prompt {
+    background: var(--ink-paper); color: var(--safety-yellow);
+    padding: 14px 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; font-weight: 500; line-height: 1.6;
+  }
+  .scene-prompt strong { color: var(--ink); font-weight: 700; }
+
+  .big-q {
+    background: var(--bg-card); border: 2px solid var(--safety);
+    padding: 24px 28px; margin-bottom: 24px; position: relative;
+    background-image: repeating-linear-gradient(45deg, transparent 0 20px, rgba(255,107,0,0.03) 20px 40px);
+  }
+  .big-q .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--safety); letter-spacing: 0.2em;
+    font-weight: 700; margin-bottom: 10px; text-transform: uppercase;
+  }
+  .big-q p {
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px; line-height: 1.35; color: var(--ink);
+    text-transform: uppercase; letter-spacing: -0.005em;
+  }
+
+  .process { background: var(--bg-card); border: 1px solid var(--rule); padding: 24px 28px; margin-bottom: 24px; }
+  .process h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em; color: var(--steel);
+    text-transform: uppercase; margin-bottom: 16px; font-weight: 700;
+  }
+  .process-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--rule); }
+  .process-cell { padding: 16px 18px; border-right: 1px solid var(--rule); background: var(--bg-elevated); }
+  .process-cell:last-child { border-right: none; }
+  .process-cell .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; color: var(--safety); letter-spacing: 0.18em;
+    font-weight: 600; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .process-cell .what {
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .process-cell .time { font-size: 12px; color: var(--ink-dim); }
+
+  .submit-cta {
+    background: var(--bg-card); border: 2px solid var(--safety);
+    padding: 28px 32px; margin-bottom: 24px; position: relative;
+    background-image: repeating-linear-gradient(-45deg, transparent 0 20px, rgba(255,107,0,0.03) 20px 40px);
+  }
+  .submit-cta .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--safety); letter-spacing: 0.2em;
+    font-weight: 700; margin-bottom: 10px; text-transform: uppercase;
+  }
+  .submit-cta h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 24px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .submit-cta p { color: var(--ink-dim); margin-bottom: 18px; font-size: 14px; }
+
+  .form-embed {
+    background: #fff; border: 1px solid var(--rule);
+    margin-top: 8px; margin-bottom: 16px; overflow: hidden; position: relative;
+  }
+  .form-embed iframe { width: 100%; height: 800px; display: block; background: #fff; }
+  .embed-fallback {
+    font-size: 13px; color: var(--ink-dim);
+    margin-bottom: 0 !important; margin-top: 4px !important; text-align: right;
+  }
+  .embed-fallback a { color: var(--safety); text-decoration: none; font-weight: 500; }
+  .embed-fallback a:hover { text-decoration: underline; }
+
+  .divider { margin: 56px 0; text-align: center; position: relative; height: 1px; background: var(--rule); }
+  .divider span {
+    background: var(--bg); padding: 0 20px; position: relative; top: -10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--ink-faint); letter-spacing: 0.3em; text-transform: uppercase;
+  }
+
+  .closing {
+    background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+    border: 1px solid var(--rule); border-top: 3px solid var(--safety);
+    padding: 40px 36px; margin-top: 32px; text-align: center;
+  }
+  .closing .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--safety); letter-spacing: 0.2em;
+    font-weight: 700; text-transform: uppercase; margin-bottom: 14px;
+  }
+  .closing .principle {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(22px, 3vw, 30px); font-weight: 600; line-height: 1.25;
+    text-transform: uppercase; max-width: 800px; margin: 0 auto;
+    letter-spacing: -0.005em;
+  }
+  .closing .principle .hl { color: var(--safety); }
+
+  .foot {
+    margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; color: var(--ink-faint); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+
+  @media (max-width: 768px) {
+    .workflow { grid-template-columns: repeat(2, 1fr); }
+    .step:nth-child(2) { border-right: none; }
+    .step:nth-child(1), .step:nth-child(2) { border-bottom: 1px solid var(--rule); }
+    .process-grid { grid-template-columns: 1fr; }
+    .process-cell { border-right: none; border-bottom: 1px solid var(--rule); }
+    .process-cell:last-child { border-bottom: none; }
+    .header::before { display: none; }
+    .lang-switch { display: none; }
+    .scenario-title { font-size: 24px; }
+    .item-pair { grid-template-columns: 1fr; }
+    .scene-title { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="header">
+    <div class="lang-switch">
+      <a href="session2.html">EN</a> · <a href="session2-es.html" class="active">ES</a>
+    </div>
+    <div class="module-tag"><span class="num">MÓDULO 01 / SESIÓN 02</span> &nbsp;·&nbsp; CUIDAR A LA GENTE</div>
+    <h1 class="title">Lo Que<br><span class="accent">No Ves</span></h1>
+    <p class="subtitle">
+      Dos actividades. La primera es sobre <strong>tu obra</strong>. La segunda es sobre <strong>tus hombres</strong>.
+      La misma pregunta corre por las dos: como capataz — <em>¿qué no estás viendo?</em>
+    </p>
+    <div class="meta-row">
+      <span><strong>DURACIÓN</strong> 35–40 MIN</span>
+      <span><strong>TAMAÑO DE GRUPO</strong> 3</span>
+      <span><strong>MATERIALES</strong> 1 LAPTOP / GRUPO</span>
+      <span><strong>ENVÍO</strong> MICROSOFT FORMS</span>
+    </div>
+  </header>
+
+  <div class="frame">
+    <div class="label">Antes de empezar</div>
+    <h3>Por qué volvemos a esto</h3>
+    <p>
+      La semana pasada hablamos de cuadrillas en otras obras — qué harías cuando ves algo que no
+      está bien pero no es tuyo. Esta semana volteamos la cámara. Misma lección, ángulo diferente.
+    </p>
+    <p>
+      Boyd Worsham contó la historia del obrero que cayó 35 pies por un tragaluz. La frase más fuerte de Boyd
+      no fue sobre el obrero — fue sobre <strong>él mismo</strong>: <em>"Yo, como líder de ese proyecto, no
+      reconocí un peligro que debí haber reconocido."</em> Mike Bennett habló de un capataz que respeta — uno
+      que <strong>"sabe lo que hay en su mochila."</strong> Conoce a sus hombres. Detecta cosas antes.
+    </p>
+    <p>
+      Las dos historias son sobre lo mismo. <strong>¿Qué no viste?</strong> En tu piso. En tu cuadrilla.
+      Hoy vamos a trabajar las dos.
+    </p>
+  </div>
+
+  <div class="workflow">
+    <div class="step">
+      <div class="step-num">PASE 01</div>
+      <div class="step-name">El Recorrido</div>
+      <div class="step-desc">Una mañana de viernes en tu obra. Cinco cosas que verías. ¿Pasas, marcas, o paras?</div>
+    </div>
+    <div class="step">
+      <div class="step-num">PASE 02</div>
+      <div class="step-name">La Mochila</div>
+      <div class="step-desc">Sigan a Marcus durante una semana. Cuatro escenas. ¿Cuándo entra el capataz correcto?</div>
+    </div>
+    <div class="step">
+      <div class="step-num">PASE 03</div>
+      <div class="step-name">Envíen</div>
+      <div class="step-desc">Una respuesta por grupo. Mismo nombre de grupo en los dos pases.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">PASE 04</div>
+      <div class="step-name">Regresen</div>
+      <div class="step-desc">Volvemos a juntarnos como cohorte. Una historia por grupo.</div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="section-num">01</div>
+    <div class="section-title">El Recorrido</div>
+    <div class="section-sub">12 minutos · 5 elementos</div>
+  </div>
+
+  <article class="scenario">
+    <div class="scenario-head">
+      <div class="scenario-stamp">Briefing · Obra #5104</div>
+      <h1 class="scenario-title">Viernes en la mañana, Nivel 3</h1>
+      <div class="scenario-meta">
+        <span><strong>Proyecto</strong> Edificio de oficinas, 4 pisos, centro</span>
+        <span><strong>Tu puesto</strong> Capataz de cuadrilla de montaje</span>
+        <span><strong>Hora</strong> 7:40 AM, viernes</span>
+        <span><strong>PTP en</strong> 20 minutos</span>
+      </div>
+    </div>
+
+    <div class="scenario-body">
+      <p class="lead first">
+        Son las 7:40 AM del viernes. Eres capataz en un edificio de oficinas de 4 pisos en el centro. Tu cuadrilla
+        de montaje está en el nivel 3 poniendo las últimas columnas y vigas del piso. Otra cuadrilla de Sure Steel
+        — la cuadrilla del decking — está adelante de ustedes en el nivel 2, terminando. Tu cuadrilla de detalle
+        está un piso atrás de ellos, haciendo plumb-and-align en el nivel 1. Todavía no se cuela el concreto
+        — el deck está abierto encima de ustedes.
+      </p>
+      <p class="lead">
+        Tus hombres se están juntando en el con box para el PTP de la mañana en 20 minutos.
+        Tú siempre caminas el piso antes de que ellos lleguen. Esto es lo que ves.
+      </p>
+      <p class="lead">
+        Para cada elemento, su grupo decide: <strong>pasan, lo marcan, o lo paran.</strong>
+        Y una frase de qué les hizo darse cuenta.
+      </p>
+    </div>
+  </article>
+
+  <div class="item-list">
+
+    <div class="item">
+      <div class="item-head">
+        <div class="item-num">1</div>
+        <div class="item-title">El cable rail temporal en la orilla del nivel</div>
+      </div>
+      <div class="item-pair">
+        <div class="item-side surface">
+          <div class="label">A primera vista</div>
+          <p>El cable rail está puesto. Bandera amarilla amarrada en las esquinas. Se ve bien desde el otro lado del deck.</p>
+        </div>
+        <div class="item-side under">
+          <div class="label">Lo que hay debajo</div>
+          <p>El mid-rail está colgado entre dos stanchions — alguien se recargó o colgó algo de él.
+          El top rail está a la altura correcta, pero a simple vista no puedes saber si los cables tienen
+          la tensión que deben, o si alguien apretó un turnbuckle a mano después de un re-stretch y nunca regresó a terminar.</p>
+        </div>
+      </div>
+      <div class="item-action">Tu decisión: pasar · marcar · parar <span>+ ¿qué te hizo darte cuenta?</span></div>
+    </div>
+
+    <div class="item">
+      <div class="item-head">
+        <div class="item-num">2</div>
+        <div class="item-title">El material que dejó la cuadrilla del decking en el nivel 2</div>
+      </div>
+      <div class="item-pair">
+        <div class="item-side surface">
+          <div class="label">A primera vista</div>
+          <p>Apilaron un bonche de hojas de deck cerca de la orilla para agarrarlas el lunes. Con bandas. No te estorba.</p>
+        </div>
+        <div class="item-side under">
+          <div class="label">Lo que hay debajo</div>
+          <p>El bonche está sentado sobre una flute del deck, sin chocks bien puestos. Anoche levantó el viento.
+          Una de las bandas está floja. Si una hoja se resbala, tu cuadrilla de detalle está un piso abajo.</p>
+        </div>
+      </div>
+      <div class="item-action">Tu decisión: pasar · marcar · parar <span>+ ¿qué te hizo darte cuenta?</span></div>
+    </div>
+
+    <div class="item">
+      <div class="item-head">
+        <div class="item-num">3</div>
+        <div class="item-title">El nuevo en la cuadrilla</div>
+      </div>
+      <div class="item-pair">
+        <div class="item-side surface">
+          <div class="label">A primera vista</div>
+          <p>Tony ya está allá arriba — temprano. Arnés puesto, lanyard amarrado, casco puesto. Listo para arrancar.</p>
+        </div>
+        <div class="item-side under">
+          <div class="label">Lo que hay debajo</div>
+          <p>Está amarrado a un anclaje de un solo punto que sí sirve, pero el área donde tiene que trabajar
+          requiere que se mueva. Va a tener que desamarrarse y volverse a amarrar tres veces para hacer el trabajo de hoy.
+          Lleva seis semanas en la cuadrilla. Todavía no lo has visto hacer una transferencia.</p>
+        </div>
+      </div>
+      <div class="item-action">Tu decisión: pasar · marcar · parar <span>+ ¿qué te hizo darte cuenta?</span></div>
+    </div>
+
+    <div class="item">
+      <div class="item-head">
+        <div class="item-num">4</div>
+        <div class="item-title">El setup de la grúa de la mañana</div>
+      </div>
+      <div class="item-pair">
+        <div class="item-side surface">
+          <div class="label">A primera vista</div>
+          <p>El operador en la cabina. Outriggers afuera. Mats se ven bien. Tagline enrollada cerca de la carga.</p>
+        </div>
+        <div class="item-side under">
+          <div class="label">Lo que hay debajo</div>
+          <p>El signal person de hoy es tu hombre con más experiencia — pero anoche se desveló en el partido
+          de su hijo y lo viste bostezar tres veces echándose el café. El swing radius de la grúa de hoy cruza
+          encima del área donde está trabajando la cuadrilla del decking abajo. Nadie ha hablado todavía
+          de cómo se va a coordinar eso.</p>
+        </div>
+      </div>
+      <div class="item-action">Tu decisión: pasar · marcar · parar <span>+ ¿qué te hizo darte cuenta?</span></div>
+    </div>
+
+    <div class="item">
+      <div class="item-head">
+        <div class="item-num">5</div>
+        <div class="item-title">El check del PPE</div>
+      </div>
+      <div class="item-pair">
+        <div class="item-side surface">
+          <div class="label">A primera vista</div>
+          <p>Todos están equipados. Cascos, chalecos, lentes, guantes. El pre-task está por empezar.</p>
+        </div>
+        <div class="item-side under">
+          <div class="label">Lo que hay debajo</div>
+          <p>El arnés de Diego es el mismo que tiene desde hace cuatro años. Todavía está en fecha — pero
+          las correas de las piernas están empezando a deshilacharse por dentro donde la hebilla las talla.
+          Él no va a decir nada porque no quiere ser un problema.
+          <strong>Tú lo notaste dos veces esta semana y tampoco dijiste nada.</strong></p>
+        </div>
+      </div>
+      <div class="item-action">Tu decisión: pasar · marcar · parar <span>+ ¿qué te hizo darte cuenta?</span></div>
+    </div>
+
+  </div>
+
+  <div class="big-q">
+    <div class="label">Después de los cinco</div>
+    <p>¿Cuál de los cinco te habría tropezado más? ¿Por qué?</p>
+  </div>
+
+  <div class="process">
+    <h4>Cómo trabajar el recorrido</h4>
+    <div class="process-grid">
+      <div class="process-cell">
+        <div class="label">Fase 1 · Solos</div>
+        <div class="what">Lean los 5</div>
+        <div class="time">3 minutos · sin hablar</div>
+      </div>
+      <div class="process-cell">
+        <div class="label">Fase 2 · Grupo</div>
+        <div class="what">Discutan + decidan</div>
+        <div class="time">7 minutos · una decisión cada uno</div>
+      </div>
+      <div class="process-cell">
+        <div class="label">Fase 3 · Envío</div>
+        <div class="what">Una respuesta por grupo</div>
+        <div class="time">2 minutos</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-cta">
+    <div class="label">Envío del Formulario · El Recorrido</div>
+    <h3>Envíen las decisiones de su grupo antes de seguir</h3>
+    <p>Una sola respuesta por grupo de tres. Usen el mismo nombre de grupo en los dos pases.</p>
+    <div class="form-embed">
+      <iframe
+        src="https://forms.office.com/Pages/ResponsePage.aspx?id=VqDS_LW1kkmjfyLfsKnmzfDUR4PIkO5DqxZrwTk6xSJUQlhDSDZBVTQwWjY3NkZGRFQ3MkMzSklMTy4u&embed=true"
+        frameborder="0"
+        marginwidth="0"
+        marginheight="0"
+        style="border: none; max-width: 100%; max-height: 100vh"
+        allowfullscreen
+        webkitallowfullscreen
+        mozallowfullscreen
+        msallowfullscreen>
+      </iframe>
+    </div>
+    <p class="embed-fallback">
+      ¿No carga el formulario? <a href="https://forms.office.com/Pages/ResponsePage.aspx?id=VqDS_LW1kkmjfyLfsKnmzfDUR4PIkO5DqxZrwTk6xSJUQlhDSDZBVTQwWjY3NkZGRFQ3MkMzSklMTy4u" target="_blank" rel="noopener">Ábranlo en una pestaña nueva →</a>
+    </p>
+  </div>
+
+  <div class="divider"><span>Fin del pase uno</span></div>
+
+  <div class="section-head">
+    <div class="section-num">02</div>
+    <div class="section-title">La Mochila</div>
+    <div class="section-sub">14 minutos · 4 escenas</div>
+  </div>
+
+  <article class="scenario">
+    <div class="scenario-head">
+      <div class="scenario-stamp">Briefing · Un soldador · Una semana</div>
+      <h1 class="scenario-title">Marcus</h1>
+      <div class="scenario-meta">
+        <span><strong>Oficio</strong> Soldador (welder)</span>
+        <span><strong>Años en el oficio</strong> 14</span>
+        <span><strong>Familia</strong> Casado, dos hijos</span>
+        <span><strong>Reputación</strong> Buen hombre</span>
+      </div>
+    </div>
+
+    <div class="scenario-body">
+      <p class="lead first">
+        Mike Bennett, un ejecutivo que lleva toda su vida en construcción, dijo algo de un capataz que respeta:
+        <em>"Sabe lo que hay en su mochila — hasta las cosas que están pasando con la familia y los hijos."</em>
+      </p>
+      <p class="lead">
+        El punto no era que el capataz fuera entrometido. El punto era que conocer a sus hombres lo hacía
+        un <strong>mejor capataz</strong>. Detectaba cosas antes. La gente trabajaba más segura.
+      </p>
+      <p class="lead">
+        Hoy van a seguir a un soldador durante una semana. Se llama Marcus. <strong>Tú eres su capataz.</strong>
+      </p>
+      <p class="lead">
+        Para cada escena: ¿qué <strong>notarías</strong>, y qué <strong>harías</strong> — si harías algo?
+      </p>
+    </div>
+  </article>
+
+  <div class="scene">
+    <div class="scene-head">
+      <div class="scene-num">1</div>
+      <div class="scene-when">Lunes · 6:50 AM</div>
+      <div class="scene-title">Estacionamiento</div>
+    </div>
+    <div class="scene-body">
+      <p>
+        Marcus llega cinco minutos después de ti. Normalmente es el primero. Te saluda con la mano cuando
+        se baja de la troca — igual que siempre — pero se queda sentado en el asiento del conductor un
+        minuto más antes de abrir la puerta. Cuando pasas, lo ves tomar un respiro largo antes de salir.
+        Te ve viéndolo. <em class="dialogue">"Fin de semana largo,"</em> te dice, y sonríe.
+        <em class="dialogue">"Los chamacos."</em>
+      </p>
+    </div>
+    <div class="scene-prompt">
+      <strong>¿Qué notarías?</strong> &nbsp;&middot;&nbsp; <strong>¿Qué harías, si harías algo?</strong>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="scene-head">
+      <div class="scene-num">2</div>
+      <div class="scene-when">Martes · Hora del lonche</div>
+      <div class="scene-title">Con box</div>
+    </div>
+    <div class="scene-body">
+      <p>
+        La cuadrilla está comiendo. Diego está contando una historia que ha contado cien veces de un
+        trabajo en Houston. Todos se ríen. Marcus también se ríe, pero un poco tarde. No está comiendo
+        mucho. Diego se da cuenta y le avienta una papa. <em class="dialogue">"¿Estás enfermo o qué?"</em>
+        Marcus se encoge de hombros. <em class="dialogue">"Me cae mal el estómago."</em>
+        Vuelve a mirar el celular.
+      </p>
+    </div>
+    <div class="scene-prompt">
+      <strong>¿Qué notarías?</strong> &nbsp;&middot;&nbsp; <strong>¿Qué harías, si harías algo?</strong>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="scene-head">
+      <div class="scene-num">3</div>
+      <div class="scene-when">Jueves · 7:00 AM</div>
+      <div class="scene-title">Toolbox talk</div>
+    </div>
+    <div class="scene-body">
+      <p>
+        Tú estás dando la plática. Repaso de inspección de PPE. Le pides a la cuadrilla que cada uno
+        diga una cosa que checa en su arnés. Tony empieza — correas de las piernas. Diego — D-ring.
+        Dos hombres más responden. Volteas a ver a Marcus. Está viendo el piso.
+        <em class="dialogue">"¿Marcus?"</em> Levanta la vista.
+        <em class="dialogue">"Perdón, ¿cuál era la pregunta?"</em>
+        La cuadrilla se ríe. Él se ríe también. Tú sigues adelante.
+      </p>
+    </div>
+    <div class="scene-prompt">
+      <strong>¿Qué notarías?</strong> &nbsp;&middot;&nbsp; <strong>¿Qué harías, si harías algo?</strong>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="scene-head">
+      <div class="scene-num">4</div>
+      <div class="scene-when">Viernes · 2:15 PM</div>
+      <div class="scene-title">Nivel 3</div>
+    </div>
+    <div class="scene-body">
+      <p>
+        Marcus está soldando una conexión. Está amarrado, el equipo bien, ha hecho mil de éstas.
+        Mientras se reposiciona, su lanyard se le atora bajo el pie por medio segundo y se tropieza.
+        Se detiene en la columna. Nadie más lo ve. Voltea — ve que tú lo viste — y te levanta el pulgar.
+        <em class="dialogue">"Todo bien, jefe."</em> Veinte minutos después baja por agua y notas
+        que le tiemblan un poquito las manos cuando agarra el vaso.
+      </p>
+    </div>
+    <div class="scene-prompt">
+      <strong>¿Qué notarías?</strong> &nbsp;&middot;&nbsp; <strong>¿Qué harías, si harías algo?</strong>
+    </div>
+  </div>
+
+  <div class="big-q">
+    <div class="label">Después de las cuatro escenas</div>
+    <p>
+      Vean las cuatro escenas. ¿Cuál fue el momento donde el capataz que "sabe lo que hay en la mochila"
+      se hubiera parado a tener una conversación? ¿Hubo alguno antes de ese?
+    </p>
+  </div>
+
+  <div class="process">
+    <h4>Cómo trabajar la mochila</h4>
+    <div class="process-grid">
+      <div class="process-cell">
+        <div class="label">Fase 1 · Solos</div>
+        <div class="what">Lean las 4 escenas</div>
+        <div class="time">4 minutos · sin hablar</div>
+      </div>
+      <div class="process-cell">
+        <div class="label">Fase 2 · Grupo</div>
+        <div class="what">Discutan qué verían</div>
+        <div class="time">8 minutos</div>
+      </div>
+      <div class="process-cell">
+        <div class="label">Fase 3 · Envío</div>
+        <div class="what">Una respuesta por grupo</div>
+        <div class="time">2 minutos</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-cta">
+    <div class="label">Envío del Formulario · La Mochila</div>
+    <h3>Envíen la lectura que su grupo hizo de Marcus</h3>
+    <p>Mismo nombre de grupo del Recorrido. Bajen dentro del formulario para llegar a las preguntas de La Mochila.</p>
+    <div class="form-embed">
+      <iframe
+        src="https://forms.office.com/Pages/ResponsePage.aspx?id=VqDS_LW1kkmjfyLfsKnmzfDUR4PIkO5DqxZrwTk6xSJUQlhDSDZBVTQwWjY3NkZGRFQ3MkMzSklMTy4u&embed=true"
+        frameborder="0"
+        marginwidth="0"
+        marginheight="0"
+        style="border: none; max-width: 100%; max-height: 100vh"
+        allowfullscreen
+        webkitallowfullscreen
+        mozallowfullscreen
+        msallowfullscreen>
+      </iframe>
+    </div>
+    <p class="embed-fallback">
+      ¿No carga el formulario? <a href="https://forms.office.com/Pages/ResponsePage.aspx?id=VqDS_LW1kkmjfyLfsKnmzfDUR4PIkO5DqxZrwTk6xSJUQlhDSDZBVTQwWjY3NkZGRFQ3MkMzSklMTy4u" target="_blank" rel="noopener">Ábranlo en una pestaña nueva →</a>
+    </p>
+  </div>
+
+  <div class="frame">
+    <div class="label">Cuando regresemos juntos</div>
+    <h3>La pregunta de cierre</h3>
+    <p style="color: var(--ink); font-size: 17px; line-height: 1.55;">
+      <em>"Cuéntennos de una vez que vieron algo — en su cuadrilla o en otra — y se alegraron de haber dicho algo.
+      O desearían haberlo hecho."</em>
+    </p>
+    <p>Una historia por grupo. Escojan la que quieran compartir.</p>
+  </div>
+
+  <div class="closing">
+    <div class="label">El principio</div>
+    <div class="principle">
+      El peligro al que le pasas por un lado es el que lastima a alguien.<br>
+      <span class="hl">El hombre al que le pasas por un lado es el que todavía no conoces.</span>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Sure Steel · Cohorte de Capataces · Módulo 01 / Sesión 02</span>
+    <span>Hecho para la obra</span>
+  </div>
+
+</div>
+
+</body>
+</html>
